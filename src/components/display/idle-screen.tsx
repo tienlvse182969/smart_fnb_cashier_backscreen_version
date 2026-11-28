@@ -51,7 +51,15 @@ export function IdleScreen() {
               {t('display.idle.welcome')}
             </Txt>
             <Txt style={{ fontSize: s(14), lineHeight: s(20) }} color={paper} muted>
-              {device ? [brand.displayName, device.branchName, device.stationName].filter(Boolean).join(' · ') : null}
+              {device
+                ? [
+                    brand.displayName,
+                    device.branchName ? t('display.branchLabel', { name: device.branchName }) : '',
+                    device.stationName ? t('display.stationLabel', { name: device.stationName }) : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : null}
             </Txt>
           </View>
         </View>

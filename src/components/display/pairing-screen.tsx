@@ -195,7 +195,7 @@ export function PairedScreen({ device }: { device: PairedDevice }) {
         {t('display.pairing.successTitle')}
       </Txt>
       <Txt color={fg} style={{ fontFamily: fontFamily.bold, fontSize: s(28), lineHeight: s(36) }}>
-        {device.stationName} · {device.branchName}
+        {t('display.stationLabel', { name: device.stationName })} · {t('display.branchLabel', { name: device.branchName })}
       </Txt>
       <Txt color={fg} muted style={{ fontSize: s(19), lineHeight: s(26), marginTop: s(12) }}>
         {t('display.pairing.successHint')}

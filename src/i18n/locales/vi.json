@@ -1,5 +1,7 @@
 {
   "display": {
+    "branchLabel": "Chi nhánh {{name}}",
+    "stationLabel": "Quầy {{name}}",
     "idle": {
       "welcome": "Chào mừng quý khách",
       "hint": "Thu ngân sẽ lên món cho bạn ngay"
@@ -30,7 +32,6 @@
     },
     "paid": {
       "title": "Thanh toán thành công",
-      "callNumber": "Số gọi của bạn",
       "hint": "Vui lòng chờ nhận món khi nghe gọi số.",
       "amount": "Đã thanh toán {{amount}}"
     },
@@ -54,7 +55,7 @@
     },
     "unpair": {
       "title": "Xoá ghép màn hình này?",
-      "message": "Màn hình sẽ rời {{station}} · {{branch}} và hiện mã ghép mới. Thu ngân cần nhập lại mã trên POS để ghép lại.",
+      "message": "Màn hình sẽ rời Quầy {{station}} · Chi nhánh {{branch}} và hiện mã ghép mới. Thu ngân cần nhập lại mã trên POS để ghép lại.",
       "cancel": "Huỷ",
       "confirm": "Xoá ghép"
     },

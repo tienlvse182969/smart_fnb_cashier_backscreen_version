@@ -37,7 +37,7 @@ export function ExpiredScreen() {
   );
 }
 
-/** Thanh toán thành công — số gọi cỡ lớn; tự về màn hình chờ sau vài giây (đặc tả 4.6). */
+/** Thanh toán thành công; tự về màn hình chờ sau vài giây (đặc tả 4.6). */
 export function PaidScreen({ paid }: { paid: PaidInfo }) {
   const { t } = useTranslation();
   const { s } = useScale();
@@ -57,17 +57,7 @@ export function PaidScreen({ paid }: { paid: PaidInfo }) {
       <Txt color={fg} style={{ fontFamily: fontFamily.black, fontSize: s(52), lineHeight: s(62) }}>
         {t('display.paid.title')}
       </Txt>
-      {paid.callNumber !== undefined ? (
-        <>
-          <Txt color={fg} muted style={{ fontSize: s(24), lineHeight: s(32), marginTop: s(24) }}>
-            {t('display.paid.callNumber')}
-          </Txt>
-          <Txt color={fg} style={{ fontFamily: fontFamily.black, fontSize: s(220), lineHeight: s(240) }}>
-            {String(paid.callNumber).padStart(3, '0')}
-          </Txt>
-        </>
-      ) : null}
-      <Txt color={fg} muted style={{ fontSize: s(22), lineHeight: s(30) }}>
+      <Txt color={fg} muted style={{ fontSize: s(22), lineHeight: s(30), marginTop: s(24) }}>
         {t('display.paid.hint')}
       </Txt>
       <Txt color={fg} muted style={{ fontSize: s(18), lineHeight: s(26) }}>

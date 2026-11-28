@@ -1,5 +1,7 @@
 {
   "display": {
+    "branchLabel": "Branch {{name}}",
+    "stationLabel": "Counter {{name}}",
     "idle": {
       "welcome": "Welcome",
       "hint": "Our cashier will take your order right away"
@@ -30,7 +32,6 @@
     },
     "paid": {
       "title": "Payment successful",
-      "callNumber": "Your number",
       "hint": "Please wait for your number to be called.",
       "amount": "Paid {{amount}}"
     },
@@ -54,7 +55,7 @@
     },
     "unpair": {
       "title": "Unpair this display?",
-      "message": "The display will leave {{station}} · {{branch}} and show a new pairing code. The cashier must enter it on the POS to pair again.",
+      "message": "The display will leave Counter {{station}} · Branch {{branch}} and show a new pairing code. The cashier must enter it on the POS to pair again.",
       "cancel": "Cancel",
       "confirm": "Unpair"
     },
