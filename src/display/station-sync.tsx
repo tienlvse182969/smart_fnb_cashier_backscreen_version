@@ -89,6 +89,10 @@ export function StationSyncProvider({ children }: { children: ReactNode }) {
         // server chủ động ngắt → có thể token đã bị thu hồi
         if (kicked) void load();
       },
+      onRevoked: (reason) => {
+        active = false;
+        void revoke(reason === 'CASHIER_LOGOUT' ? 'logout' : undefined);
+      },
     });
     const verify = setInterval(() => void load(), VERIFY_MS);
 

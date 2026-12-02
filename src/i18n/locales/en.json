@@ -60,6 +60,11 @@
       "confirm": "Unpair"
     },
     "offline": "Offline",
+    "disconnected": {
+      "title": "The system disconnected this customer display",
+      "logout": "The cashier signed out of this counter. Pair again when the next shift starts.",
+      "hint": "This display was removed from its counter. Please pair it again."
+    },
     "menu": {
       "title": "Display menu",
       "hint": "Press and hold the top-left corner for 3 seconds to open the menu",

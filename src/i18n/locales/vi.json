@@ -60,6 +60,11 @@
       "confirm": "Xoá ghép"
     },
     "offline": "Mất kết nối máy chủ",
+    "disconnected": {
+      "title": "Hệ thống đã ngắt kết nối màn hình phía khách",
+      "logout": "Thu ngân đã đăng xuất khỏi quầy. Vui lòng ghép lại khi bắt đầu ca mới.",
+      "hint": "Màn hình đã được gỡ khỏi quầy. Vui lòng ghép lại."
+    },
     "menu": {
       "title": "Menu màn hình",
       "hint": "Chạm giữ góc trên bên trái 3 giây để mở menu",

@@ -12,7 +12,7 @@ import {
 import { sameBranding } from '@/src/theme/brand';
 import { createPairingCode, fetchDisplayContext, type DisplayBranding } from '@/src/services/display-api';
 import { clearPairedDevice, loadPairedDevice, savePairedDevice } from './device-storage';
-import type { PairedDevice, PairingEvent, PairingState } from './types';
+import type { PairedDevice, PairingEvent, PairingState, RevokeReason } from './types';
 
 /** Mã ghép hết hạn sau 5 phút (BR-45); hết hạn thì màn hình tự xin mã mới. */
 export const PAIRING_CODE_TTL_MS = 5 * 60_000;
@@ -23,7 +23,12 @@ const PAIRED_POLL_MS = 2_500;
 /** Giữ màn hình "Đã ghép" vài giây cho thu ngân kịp nhìn rồi mới về màn hình chờ. */
 const PAIRED_HOLD_MS = 3_500;
 
-const unpaired = (revoked: boolean): PairingState => ({ status: 'unpaired', offline: false, revoked });
+const unpaired = (revoked: boolean, revokedReason?: RevokeReason): PairingState => ({
+  status: 'unpaired',
+  offline: false,
+  revoked,
+  revokedReason,
+});
 
 export function pairingReducer(state: PairingState, event: PairingEvent): PairingState {
   switch (event.type) {
@@ -44,7 +49,8 @@ export function pairingReducer(state: PairingState, event: PairingEvent): Pairin
     case 'display:unpaired':
       return unpaired(false);
     case 'display:revoked':
-      return unpaired(true);
+      // socket báo thu hồi và lần hỏi server (403) có thể cùng tới — giữ lần đầu (có lý do)
+      return state.status === 'unpaired' ? state : unpaired(true, event.reason);
   }
 }
 
@@ -53,7 +59,7 @@ type Ctx = {
   /** xoá ghép trên máy này rồi xin mã mới */
   unpair: () => Promise<void>;
   /** server không nhận token nữa → xoá token, báo "đã được gỡ khỏi quầy" */
-  revoke: () => Promise<void>;
+  revoke: (reason?: RevokeReason) => Promise<void>;
   /** nhận diện chuỗi mới từ server: cập nhật màn hình và lưu lại để mở app lần sau đúng màu ngay */
   updateBranding: (branding: DisplayBranding) => Promise<void>;
 };
@@ -150,9 +156,9 @@ export function PairingProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'display:unpaired' });
   }, []);
 
-  const revoke = useCallback(async () => {
+  const revoke = useCallback(async (reason?: RevokeReason) => {
     await clearPairedDevice().catch(() => {});
-    dispatch({ type: 'display:revoked' });
+    dispatch({ type: 'display:revoked', reason });
   }, []);
 
   const device = state.status === 'paired' ? state.device : null;

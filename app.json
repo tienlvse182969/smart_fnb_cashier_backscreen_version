@@ -2,7 +2,7 @@
   "expo": {
     "name": "Smart F&B Backscreen",
     "slug": "smart_fnb_backscreen",
-    "version": "0.3.1",
+    "version": "1.0.0",
     "orientation": "landscape",
     "icon": "./assets/images/icon.png",
     "scheme": "smartfnbbackscreen",
