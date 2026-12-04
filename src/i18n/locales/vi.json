@@ -13,7 +13,8 @@
       "hint": "Vui lòng kiểm tra lại đơn hàng. Thu ngân sẽ thu tiền sau khi bạn xác nhận.",
       "note": "Ghi chú: {{note}}",
       "other": "Khác",
-      "combo": "Combo"
+      "combo": "Combo",
+      "extra": "Thêm {{name}}"
     },
     "qr": {
       "title": "Quét mã để thanh toán",
@@ -44,7 +45,7 @@
       "retrying": "Màn hình đang tự thử lại, vui lòng kiểm tra mạng Wi‑Fi.",
       "revoked": "Màn hình này đã được gỡ khỏi quầy. Vui lòng ghép lại.",
       "howTo": "Cách ghép",
-      "step1": "Trên máy POS, chạm “Màn hình khách” ở khung giỏ hàng",
+      "step1": "Trên máy POS, chạm avatar tài khoản rồi chọn “Màn hình khách”",
       "step2": "Nhập mã 6 số đang hiện trên màn hình này",
       "step3": "Màn hình tự kết nối với quầy — không cần đăng nhập trên máy này",
       "note": "Mã chỉ dùng một lần và tự đổi sau 5 phút. Ghép xong, mở lại ứng dụng không cần ghép lại.",
