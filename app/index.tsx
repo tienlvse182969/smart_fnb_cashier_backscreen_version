@@ -4,6 +4,7 @@ import { Platform, View, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { CartScreen } from '@/src/components/display/cart-screen';
+import { DisconnectToast } from '@/src/components/display/disconnect-toast';
 import { IdleScreen } from '@/src/components/display/idle-screen';
 import { OfflineBadge } from '@/src/components/display/offline-badge';
 import { PairedScreen, PairingScreen } from '@/src/components/display/pairing-screen';
@@ -61,6 +62,7 @@ export default function CustomerDisplay() {
       </Animated.View>
       <OfflineBadge />
       <DisplayMenu />
+      <DisconnectToast />
     </View>
   );
 }

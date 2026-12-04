@@ -36,7 +36,10 @@ export type PairingEvent =
   /** xoá ghép ngay trên máy này */
   | { type: 'display:unpaired' }
   /** server không nhận token nữa (Manager thu hồi, máy khác ghép vào quầy, quầy ngừng dùng) */
-  | { type: 'display:revoked' };
+  | { type: 'display:revoked'; reason?: RevokeReason };
+
+/** `logout` = thu ngân đăng xuất khỏi quầy nên hệ thống ngắt màn hình khách */
+export type RevokeReason = 'logout';
 
 export type PairingState =
   /** đang đọc token đã lưu — chưa vẽ gì để khỏi nháy màn hình ghép */
@@ -48,6 +51,8 @@ export type PairingState =
       offline: boolean;
       /** vừa bị thu hồi khỏi quầy */
       revoked: boolean;
+      /** lý do thu hồi, nếu server có báo */
+      revokedReason?: RevokeReason;
     }
   /** `justPaired` = đang hiện màn hình "Đã ghép" vài giây trước khi về màn hình chờ */
   | { status: 'paired'; device: PairedDevice; justPaired: boolean };

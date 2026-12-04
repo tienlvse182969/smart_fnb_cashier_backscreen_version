@@ -27,6 +27,8 @@ export function connectStation(
     onConnected: () => void;
     /** `kicked` = server chủ động ngắt: token có thể đã bị thu hồi */
     onDisconnected: (kicked: boolean) => void;
+    /** server báo đã thu hồi màn hình này (`device.revoked`), vd. `CASHIER_LOGOUT` khi thu ngân đăng xuất */
+    onRevoked: (reason?: string) => void;
   },
 ) {
   const socket = io(`${apiOrigin()}/operations`, {
@@ -37,8 +39,16 @@ export function connectStation(
     reconnection: true,
   });
   let retry: ReturnType<typeof setTimeout> | undefined;
+  /** đã bị thu hồi → token chết, không nối lại nữa */
+  let revoked = false;
 
   socket.on('operations.connected', () => handlers.onConnected());
+  // server gửi ngay trước khi tự ngắt socket
+  socket.on('device.revoked', (event?: { reason?: string }) => {
+    revoked = true;
+    clearTimeout(retry);
+    handlers.onRevoked(event?.reason);
+  });
   socket.on('operations.updated', (event: OperationsEvent) => {
     if (!DISPLAY_EVENTS.has(event?.type) || !event.data || typeof event.data.version !== 'number') return;
     const { version, ...rest } = event.data;
@@ -57,6 +67,7 @@ export function connectStation(
     });
   });
   socket.on('disconnect', (reason) => {
+    if (revoked) return;
     const kicked = reason === 'io server disconnect';
     handlers.onDisconnected(kicked);
     if (kicked) retry = setTimeout(() => socket.connect(), SERVER_KICK_RETRY_MS);

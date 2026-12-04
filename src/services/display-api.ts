@@ -3,8 +3,11 @@ import { apiClient } from '@/src/lib/api-client';
 /** Trạng thái màn hình khách do POS gửi — giống hệt `DisplaySnapshot` của app thu ngân. */
 export type DisplaySnapshotState = 'IDLE' | 'CART' | 'PAYMENT_PENDING' | 'PAYMENT_QR' | 'PAID';
 
-/** Tuỳ chọn (trừ size); `isDefault` để chỉ in đậm tuỳ chọn khác mặc định. */
-export type DisplayDetailOption = { label: string; isDefault: boolean };
+/**
+ * Tuỳ chọn (trừ size); `group` = tên nhóm (POS bản cũ không gửi) để hiện "Đường: Ít đường";
+ * `isDefault` để chỉ in đậm tuỳ chọn khác mặc định.
+ */
+export type DisplayDetailOption = { group?: string; label: string; isDefault: boolean };
 /** Topping của một ly/phần, `quantity` tính theo ly. */
 export type DisplayDetailTopping = { name: string; quantity: number };
 
@@ -12,6 +15,10 @@ export type DisplayComboComponentDetail = {
   name: string;
   quantity: number;
   size?: string;
+  /** tên nhóm size, vd. "Kích cỡ" → hiện "Kích cỡ M" */
+  sizeGroup?: string;
+  /** ảnh món, đường dẫn tương đối `/uploads/...` (POS bản cũ không gửi) */
+  image?: string;
   options: DisplayDetailOption[];
   toppings: DisplayDetailTopping[];
 };
@@ -22,6 +29,7 @@ export type DisplayComboComponentDetail = {
  */
 export type DisplayItemDetail = {
   size?: string;
+  sizeGroup?: string;
   options: DisplayDetailOption[];
   toppings: DisplayDetailTopping[];
   /** có khi dòng là combo */
@@ -39,6 +47,8 @@ export type DisplaySnapshot = {
     options: string[];
     detail?: DisplayItemDetail;
     note?: string;
+    /** ảnh món / combo, đường dẫn tương đối `/uploads/...` (POS bản cũ không gửi) */
+    image?: string;
   }[];
   totalAmount: number;
   orderCode?: string;

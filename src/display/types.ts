@@ -24,6 +24,8 @@ export type DisplayComboPart = {
   /** số ly/phần của món này trong một combo */
   qty: number;
   sizeLabel?: string;
+  /** URL ảnh đầy đủ; không có thì hiện ô trống có biểu tượng */
+  image?: string;
   options: DisplayOption[];
   toppings: DisplayTopping[];
 };
@@ -32,6 +34,8 @@ export type DisplayLine = {
   id: string;
   name: string;
   sizeLabel?: string;
+  /** URL ảnh đầy đủ của món / combo */
+  image?: string;
   qty: number;
   /** giá một ly đã gồm giá cộng thêm của mọi tuỳ chọn, topping (và phụ thu combo) */
   unitPrice: number;
