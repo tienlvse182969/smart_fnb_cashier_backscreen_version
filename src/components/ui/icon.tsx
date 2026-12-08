@@ -1,5 +1,6 @@
 import {
   Check,
+  Cast,
   CircleCheck,
   Clock,
   CupSoda,
@@ -16,6 +17,8 @@ import {
   Timer,
   Unlink,
   UtensilsCrossed,
+  Volume2,
+  VolumeX,
   WifiOff,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -24,6 +27,7 @@ import { useAppTheme } from '@/src/theme/use-theme';
 
 export const Icons = {
   brand: UtensilsCrossed,
+  cast: Cast,
   cart: ShoppingBag,
   receipt: Receipt,
   payment: ReceiptText,
@@ -41,6 +45,8 @@ export const Icons = {
   offline: WifiOff,
   globe: Globe,
   unpair: Unlink,
+  sound: Volume2,
+  soundOff: VolumeX,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof Icons;

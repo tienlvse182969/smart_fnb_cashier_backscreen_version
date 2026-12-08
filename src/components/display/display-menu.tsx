@@ -12,12 +12,20 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useDisplay } from '@/src/display/display-store';
+import {
+  PAYMENT_SOUND_MODES,
+  setPaymentSoundEnabled,
+  setPaymentSoundMode,
+  usePaymentSoundSettings,
+  type PaymentSoundMode,
+} from '@/src/display/sound-settings';
 import { usePairing } from '@/src/pairing/pairing-store';
 import { fontFamily } from '@/src/theme/typography';
 import { useScale } from '@/src/theme/use-scale';
 import { useAppTheme } from '@/src/theme/use-theme';
 import { AppModal } from '../ui/app-modal';
 import { Icon, type IconName } from '../ui/icon';
+import { Toggle } from '../ui/toggle';
 import { Txt } from '../ui/txt';
 import { LanguageSegments, useLanguage } from './language-toggle';
 
@@ -53,7 +61,7 @@ function MenuHint() {
         <View style={[styles.dot, { width: s(18), height: s(18) }]} />
       </View>
       <View style={[styles.bubble, { paddingHorizontal: s(18), paddingVertical: s(10), borderRadius: s(12), gap: s(10) }]}>
-        <Icon name="monitor" size={s(22)} color="#FFFFFF" />
+        <Icon name="cast" size={s(22)} color="#FFFFFF" />
         <Txt color="#FFFFFF" style={{ fontFamily: fontFamily.medium, fontSize: s(17), lineHeight: s(24) }}>
           {t('display.menu.hint')}
         </Txt>
@@ -62,19 +70,67 @@ function MenuHint() {
   );
 }
 
-/** Một dòng của menu: icon + tên (+ mô tả) bên trái, phần điều khiển bên phải. */
+/** Chọn báo âm thanh cho QR / tiền mặt / cả hai — ba ô liền nhau, ô đang chọn tô đặc. */
+function SoundModeSegments({ current }: { current: PaymentSoundMode }) {
+  const { t } = useTranslation();
+  const theme = useAppTheme();
+  const { s } = useScale();
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      style={[
+        styles.segments,
+        { marginTop: s(10), padding: s(3), borderRadius: s(10), backgroundColor: theme.fill_body },
+      ]}>
+      {PAYMENT_SOUND_MODES.map((mode) => {
+        const active = mode === current;
+        return (
+          <Pressable
+            key={mode}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            onPress={() => setPaymentSoundMode(mode)}
+            style={({ pressed }) => [
+              styles.segment,
+              {
+                paddingVertical: s(10),
+                borderRadius: s(8),
+                backgroundColor: active ? theme.color_text_base : 'transparent',
+                opacity: pressed && !active ? 0.6 : 1,
+              },
+            ]}>
+            <Txt
+              color={active ? theme.color_text_base_inverse : theme.color_text_base}
+              style={{
+                textAlign: 'center',
+                fontFamily: active ? fontFamily.bold : fontFamily.medium,
+                fontSize: s(15),
+                lineHeight: s(21),
+              }}>
+              {t(`display.menu.paymentSound.${mode}`)}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Một dòng của menu: icon + tên (+ mô tả, + phần chọn bên dưới) bên trái, phần điều khiển bên phải. */
 function MenuRow({
   icon,
   label,
   description,
   onPress,
   right,
+  children,
 }: {
   icon: IconName;
   label: string;
   description?: string;
   onPress?: () => void;
   right?: ReactNode;
+  children?: ReactNode;
 }) {
   const theme = useAppTheme();
   const { s } = useScale();
@@ -102,6 +158,7 @@ function MenuRow({
             {description}
           </Txt>
         ) : null}
+        {children}
       </View>
       {right}
     </Pressable>
@@ -119,6 +176,7 @@ export function DisplayMenu() {
   const { state, unpair } = usePairing();
   const { state: display } = useDisplay();
   const { toggle: toggleLanguage } = useLanguage();
+  const sound = usePaymentSoundSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [hintOn, setHintOn] = useState(false);
@@ -160,7 +218,7 @@ export function DisplayMenu() {
 
       <AppModal
         visible={menuOpen}
-        icon="monitor"
+        icon="cast"
         title={t('display.menu.title')}
         onClose={() => setMenuOpen(false)}
         actions={[{ text: t('display.menu.close'), onPress: () => setMenuOpen(false) }]}>
@@ -170,6 +228,21 @@ export function DisplayMenu() {
           onPress={toggleLanguage}
           right={<LanguageSegments fg={theme.color_text_base} activeFg={theme.color_text_base_inverse} />}
         />
+        <MenuRow
+          icon={sound.enabled ? 'sound' : 'soundOff'}
+          label={t('display.menu.paymentSound.label')}
+          description={t(
+            sound.enabled ? 'display.menu.paymentSound.description' : 'display.menu.paymentSound.off',
+          )}
+          right={
+            <Toggle
+              accessibilityLabel={t('display.menu.paymentSound.label')}
+              value={sound.enabled}
+              onChange={setPaymentSoundEnabled}
+            />
+          }>
+          {sound.enabled ? <SoundModeSegments current={sound.mode} /> : null}
+        </MenuRow>
         <MenuRow
           icon="unpair"
           label={t('display.menu.unpair')}
@@ -218,4 +291,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.35)',
   },
   menuRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  segments: { flexDirection: 'row', gap: 4 },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

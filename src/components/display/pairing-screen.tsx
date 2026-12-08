@@ -149,7 +149,8 @@ export function PairingScreen({ state }: { state: Extract<PairingState, { status
       <View style={[styles.right, { width: '36%', padding: s(48), gap: s(36) }]}>
         <Image
           source={require('../../../assets/logo/logo1_white.png')}
-          style={{ width: s(140), height: s(56) }}
+          // ảnh gốc 2000×707 — giữ đúng tỉ lệ, rộng hết khung bên phải nhưng không quá 280
+          style={{ width: '100%', maxWidth: s(280), aspectRatio: 2000 / 707 }}
           contentFit="contain"
         />
         <View style={{ gap: s(26) }}>
@@ -189,7 +190,7 @@ export function PairedScreen({ device }: { device: PairedDevice }) {
   return (
     <View style={[styles.center, { gap: s(16) }]}>
       <Animated.View entering={ZoomIn.duration(380)}>
-        <Icon name="paired" size={s(104)} color={fg} strokeWidth={1.6} />
+        <Icon name="cast" size={s(104)} color={fg} strokeWidth={1.6} />
       </Animated.View>
       <Txt color={fg} style={{ fontFamily: fontFamily.black, fontSize: s(52), lineHeight: s(62) }}>
         {t('display.pairing.successTitle')}

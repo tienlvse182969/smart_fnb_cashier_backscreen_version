@@ -34,7 +34,8 @@
     "paid": {
       "title": "Payment successful",
       "hint": "Please wait for your number to be called.",
-      "amount": "Paid {{amount}}"
+      "amount": "Paid {{amount}}",
+      "speech": "Payment successful, {{amount}}"
     },
     "pairing": {
       "title": "Pair this display with a counter",
@@ -52,6 +53,8 @@
       "version": "Version {{version}}",
       "language": "Change language",
       "successTitle": "Paired successfully",
+      "connectedSpeech": "Connected successfully",
+      "disconnectedSpeech": "Disconnected",
       "successHint": "Switching to the standby screen…"
     },
     "unpair": {
@@ -72,6 +75,14 @@
       "language": "Display language",
       "unpair": "Unpair display",
       "unpairDesc": "Remove this display from its current counter",
+      "paymentSound": {
+        "label": "Payment sound",
+        "description": "Play a chime and read the amount when the customer pays by",
+        "off": "Off — no chime and no spoken amount",
+        "qr": "QR transfer",
+        "cash": "Cash",
+        "all": "Both"
+      },
       "close": "Close"
     }
   }

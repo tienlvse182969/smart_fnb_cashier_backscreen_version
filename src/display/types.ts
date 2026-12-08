@@ -68,6 +68,8 @@ export type PaidInfo = {
   orderCode?: string;
   amount: number;
   callNumber?: number;
+  /** POS gửi `CASH` hoặc `PAYOS` (QR) — để chọn có phát âm thanh báo hay không */
+  paymentMethod?: string;
 };
 
 export type DisplayEvent =
