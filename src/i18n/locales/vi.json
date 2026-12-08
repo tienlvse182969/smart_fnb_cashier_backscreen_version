@@ -34,7 +34,8 @@
     "paid": {
       "title": "Thanh toán thành công",
       "hint": "Vui lòng chờ nhận món khi nghe gọi số.",
-      "amount": "Đã thanh toán {{amount}}"
+      "amount": "Đã thanh toán {{amount}}",
+      "speech": "Thanh toán thành công, {{amount}}"
     },
     "pairing": {
       "title": "Ghép màn hình với quầy",
@@ -52,6 +53,8 @@
       "version": "Phiên bản {{version}}",
       "language": "Đổi ngôn ngữ",
       "successTitle": "Đã ghép thành công",
+      "connectedSpeech": "Đã kết nối thành công",
+      "disconnectedSpeech": "Đã ngắt kết nối",
       "successHint": "Màn hình sẽ chuyển sang chế độ chờ…"
     },
     "unpair": {
@@ -72,6 +75,14 @@
       "language": "Ngôn ngữ hiển thị",
       "unpair": "Xoá ghép đôi",
       "unpairDesc": "Gỡ màn hình khỏi quầy hiện tại",
+      "paymentSound": {
+        "label": "Âm thanh báo thanh toán",
+        "description": "Phát chuông và đọc số tiền khi khách thanh toán bằng",
+        "off": "Đang tắt — không phát chuông, không đọc số tiền",
+        "qr": "Chuyển khoản QR",
+        "cash": "Tiền mặt",
+        "all": "Cả hai"
+      },
       "close": "Đóng"
     }
   }

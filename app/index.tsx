@@ -13,6 +13,7 @@ import { ExpiredScreen, PaidScreen } from '@/src/components/display/status-scree
 import { DisplayMenu } from '@/src/components/display/display-menu';
 import { useDisplay } from '@/src/display/display-store';
 import { usePairing } from '@/src/pairing/pairing-store';
+import { usePairingSounds } from '@/src/pairing/use-pairing-sounds';
 
 const KEEP_AWAKE_TAG = 'customer-display';
 
@@ -38,6 +39,8 @@ export default function CustomerDisplay() {
   }, []);
   const { state } = useDisplay();
   const { state: pairing } = usePairing();
+  // ghép với POS xong / rời quầy → phát tiếng + đọc "Đã kết nối thành công" / "Đã ngắt kết nối"
+  usePairingSounds();
 
   // key đổi theo màn hình đang hiện để mỗi lần chuyển đều có hiệu ứng mờ dần
   const screenKey =

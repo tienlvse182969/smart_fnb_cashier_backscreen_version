@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { formatVnd } from '@/src/data/format';
 import { useDisplay } from '@/src/display/display-store';
+import { announcePaid } from '@/src/display/announcer';
 import type { PaidInfo } from '@/src/display/types';
 import { useScale } from '@/src/theme/use-scale';
 import { fontFamily } from '@/src/theme/typography';
@@ -47,6 +48,11 @@ export function PaidScreen({ paid }: { paid: PaidInfo }) {
     const id = setTimeout(() => dispatch({ type: 'paid:dismiss' }), PAID_HOLD_MS);
     return () => clearTimeout(id);
   }, [paid.orderCode, dispatch]);
+
+  // đọc to "Thanh toán thành công, 35 nghìn đồng" — mỗi đơn một lần
+  useEffect(() => {
+    void announcePaid({ orderCode: paid.orderCode, amount: paid.amount, paymentMethod: paid.paymentMethod });
+  }, [paid.orderCode, paid.amount, paid.paymentMethod]);
 
   const brand = useBrand();
   const fg = brand.primaryContrast;

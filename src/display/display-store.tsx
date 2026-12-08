@@ -33,7 +33,12 @@ function fromSnapshot(state: DisplayState, snapshot: DisplaySnapshot, version: n
       return {
         ...base,
         screen: 'paid',
-        paid: { orderCode: snapshot.orderCode, amount: snapshot.totalAmount, callNumber: snapshot.callNumber },
+        paid: {
+          orderCode: snapshot.orderCode,
+          amount: snapshot.totalAmount,
+          callNumber: snapshot.callNumber,
+          paymentMethod: snapshot.paymentMethod,
+        },
       };
   }
   // CART, PAYMENT_PENDING (đã chốt đơn, chưa chọn cách trả) và QR thiếu dữ liệu → hiện giỏ
