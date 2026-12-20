@@ -3,7 +3,7 @@
     "name": "Smart F&B Backscreen",
     "slug": "smart_fnb_backscreen",
     "version": "1.0.0",
-    "orientation": "landscape",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "smartfnbbackscreen",
     "userInterfaceStyle": "light",
@@ -56,6 +56,15 @@
         {
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
         }
       ]
     ],

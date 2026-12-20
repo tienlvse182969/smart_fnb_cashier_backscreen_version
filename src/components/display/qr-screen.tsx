@@ -30,14 +30,14 @@ const WARN_MS = 30_000;
  * Không dùng màu để mã hoá trạng thái — sắp hết hạn thì đảo nền đen/chữ trắng và đổi chữ.
  *
  * Trái: logo quán → "Quét mã để thanh toán" → QR → thời gian mã hết hạn. Phải (nền màu chủ đạo): danh sách món
- * để khách xem lại, rồi số tiền cần thanh toán.
+ * để khách xem lại, rồi số tiền cần thanh toán. Màn hình dọc: khối QR ở trên, danh sách món + số tiền ở dưới.
  */
 export function QrScreen({ payment, cart }: { payment: QrPayment; cart: CartSnapshot }) {
   const theme = useAppTheme();
   const brand = useBrand();
   const onBrand = brand.primaryContrast;
   const { t } = useTranslation();
-  const { s, width, height } = useScale();
+  const { s, width, height, portrait } = useScale();
   const { dispatch } = useDisplay();
   const now = useNow(250);
 
@@ -51,8 +51,9 @@ export function QrScreen({ payment, cart }: { payment: QrPayment; cart: CartSnap
     if (remaining <= 0) dispatch({ type: 'payment:expired', orderCode: payment.orderCode });
   }, [remaining, payment.orderCode, dispatch]);
 
-  // cột trái giờ chứa thêm logo và khối đếm ngược → QR nhỏ lại chút cho vừa chiều cao
-  const qrSize = Math.round(Math.min(height * 0.43, width * 0.32));
+  // cột trái giờ chứa thêm logo và khối đếm ngược → QR nhỏ lại chút cho vừa chiều cao;
+  // màn dọc thì khối QR chỉ chiếm phần trên, chừa chỗ cho danh sách món + số tiền phía dưới
+  const qrSize = Math.round(portrait ? Math.min(height * 0.26, width * 0.5) : Math.min(height * 0.43, width * 0.32));
   const qrPadding = s(24);
   // khối đếm ngược rộng bằng khung QR (QR + đệm 2 bên + viền 3 mỗi bên)
   const frameWidth = qrSize + qrPadding * 2 + 6;
@@ -60,8 +61,8 @@ export function QrScreen({ payment, cart }: { payment: QrPayment; cart: CartSnap
   const timerFg = warn ? theme.fill_base : theme.color_text_base;
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.fill_body }]}>
-      <View style={[styles.left, { padding: s(40), gap: s(20) }]}>
+    <View style={[styles.root, portrait && styles.column, { backgroundColor: theme.fill_body }]}>
+      <View style={[styles.left, portrait && styles.top, { padding: s(40), gap: s(20) }]}>
         <BrandLogo surface="light" width={s(260)} height={s(92)} />
         <Txt style={{ fontFamily: fontFamily.black, fontSize: s(38), lineHeight: s(46), textAlign: 'center' }}>
           {t('display.qr.title')}
@@ -106,7 +107,11 @@ export function QrScreen({ payment, cart }: { payment: QrPayment; cart: CartSnap
         </View>
       </View>
 
-      <View style={[styles.right, { width: '40%', padding: s(48), gap: s(24), backgroundColor: brand.primary }]}>
+      <View
+        style={[
+          portrait ? styles.flex : { width: '40%' },
+          { padding: portrait ? s(36) : s(48), gap: s(24), backgroundColor: brand.primary },
+        ]}>
         {/* khách xem lại đơn trước, rồi mới tới số tiền cần trả: cùng kiểu dòng món với màn giỏ hàng (ảnh, size,
             tuỳ chọn, món trong combo), chữ cùng màu chữ của cột; chiếm phần còn lại của cột, nhiều món thì cuộn */}
         <View style={styles.lines}>
@@ -139,8 +144,10 @@ export function QrScreen({ payment, cart }: { payment: QrPayment; cart: CartSnap
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row' },
+  column: { flexDirection: 'column' },
   left: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  right: {},
+  // màn dọc: khối QR cao vừa nội dung, phần còn lại cho danh sách món
+  top: { flex: 0 },
   flex: { flex: 1 },
   lines: { flex: 1, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center' },

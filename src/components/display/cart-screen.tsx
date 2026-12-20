@@ -263,12 +263,12 @@ export function LineRow({ line, onBrandSurface = false }: { line: DisplayLine; o
 
 /**
  * Giỏ hàng thời gian thực (CS-01): hiện món thu ngân đã thêm vào đơn trước khi thanh toán.
- * Trái = áp phích xoay vòng; phải = danh sách món + tổng tiền.
+ * Trái = áp phích xoay vòng; phải = danh sách món + tổng tiền. Màn hình dọc: áp phích ở trên, giỏ hàng ở dưới.
  */
 export function CartScreen({ cart }: { cart: CartSnapshot }) {
   const theme = useAppTheme();
   const { t } = useTranslation();
-  const { s } = useScale();
+  const { s, portrait } = useScale();
   const brand = useBrand();
   const onBrand = brand.primaryContrast;
   const scroll = useRef<ScrollView>(null);
@@ -281,12 +281,12 @@ export function CartScreen({ cart }: { cart: CartSnapshot }) {
   }, [cart.version]);
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.fill_base }]}>
-      <View style={styles.left}>
+    <View style={[styles.root, portrait && styles.column, { backgroundColor: theme.fill_base }]}>
+      <View style={portrait ? styles.posterTop : styles.left}>
         <PosterSlideshow />
       </View>
 
-      <View style={[styles.right, { width: '44%', backgroundColor: theme.fill_base }]}>
+      <View style={[portrait ? styles.flex : { width: '44%' }, { backgroundColor: theme.fill_base }]}>
         <View
           style={[
             styles.header,
@@ -338,7 +338,11 @@ export function CartScreen({ cart }: { cart: CartSnapshot }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row' },
+  column: { flexDirection: 'column' },
   left: { flex: 1 },
+  // màn dọc: áp phích chiếm ~2/5 phía trên, phần còn lại cho danh sách món
+  posterTop: { height: '40%' },
+  flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16, borderBottomWidth: 2 },
   row: { flexDirection: 'row', alignItems: 'flex-start', borderBottomWidth: 1 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -348,7 +352,6 @@ const styles = StyleSheet.create({
   qtyBadge: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   part: { flexDirection: 'row', alignItems: 'flex-start' },
   bulletRow: { flexDirection: 'row' },
-  right: {},
   totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hint: {
     flexDirection: 'row',
