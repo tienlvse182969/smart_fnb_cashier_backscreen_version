@@ -33,8 +33,6 @@
     },
     "paid": {
       "title": "Payment successful",
-      "hint": "Please wait for your number to be called.",
-      "amount": "Paid {{amount}}",
       "speech": "Payment successful, {{amount}}"
     },
     "pairing": {
@@ -71,7 +69,6 @@
     },
     "menu": {
       "title": "Display menu",
-      "hint": "Press and hold the top-left corner for 3 seconds to open the menu",
       "language": "Display language",
       "unpair": "Unpair display",
       "unpairDesc": "Remove this display from its current counter",

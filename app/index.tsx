@@ -10,7 +10,7 @@ import { OfflineBadge } from '@/src/components/display/offline-badge';
 import { PairedScreen, PairingScreen } from '@/src/components/display/pairing-screen';
 import { QrScreen } from '@/src/components/display/qr-screen';
 import { ExpiredScreen, PaidScreen } from '@/src/components/display/status-screens';
-import { DisplayMenu } from '@/src/components/display/display-menu';
+import { DisplayMenu, useMenuButtonReveal } from '@/src/components/display/display-menu';
 import { useDisplay } from '@/src/display/display-store';
 import { usePairing } from '@/src/pairing/pairing-store';
 import { usePairingSounds } from '@/src/pairing/use-pairing-sounds';
@@ -18,8 +18,7 @@ import { usePairingSounds } from '@/src/pairing/use-pairing-sounds';
 const KEEP_AWAKE_TAG = 'customer-display';
 
 /**
- * Màn hình khách chỉ để xem: chặn bôi chọn chữ (web). Giữ góc 3 giây để mở menu rất dễ làm trình duyệt bôi chọn
- * chữ gần đó; react-native-web thấy `selectionchange` có chữ được chọn là huỷ lần nhấn → menu không bao giờ mở.
+ * Màn hình khách chỉ để xem: chặn bôi chọn chữ (web) — chạm/giữ lên màn hình không làm trình duyệt bôi chọn chữ.
  */
 // `userSelect` chỉ có trong kiểu TextStyle nhưng react-native-web nhận cả trên View
 const NO_TEXT_SELECTION = { userSelect: 'none' } as Pick<TextStyle, 'userSelect'> as ViewStyle;
@@ -41,13 +40,21 @@ export default function CustomerDisplay() {
   const { state: pairing } = usePairing();
   // ghép với POS xong / rời quầy → phát tiếng + đọc "Đã kết nối thành công" / "Đã ngắt kết nối"
   usePairingSounds();
+  // chạm vào đâu trên màn hình cũng làm nút bánh răng (mở menu thu ngân) hiện ra một lúc
+  const menuButton = useMenuButtonReveal();
 
   // key đổi theo màn hình đang hiện để mỗi lần chuyển đều có hiệu ứng mờ dần
   const screenKey =
     pairing.status !== 'paired' ? pairing.status : pairing.justPaired ? 'paired' : state.screen;
 
   return (
-    <View style={[{ flex: 1, backgroundColor: '#0A0A0A' }, Platform.OS === 'web' && NO_TEXT_SELECTION]}>
+    <View
+      style={[{ flex: 1, backgroundColor: '#0A0A0A' }, Platform.OS === 'web' && NO_TEXT_SELECTION]}
+      // chỉ nghe lần chạm, trả false để nút/ô bên dưới vẫn nhận được
+      onStartShouldSetResponderCapture={() => {
+        menuButton.reveal();
+        return false;
+      }}>
       <Animated.View
         key={screenKey}
         entering={FadeIn.duration(350)}
@@ -64,7 +71,7 @@ export default function CustomerDisplay() {
         {screenKey === 'paid' && state.paid ? <PaidScreen paid={state.paid} /> : null}
       </Animated.View>
       <OfflineBadge />
-      <DisplayMenu />
+      <DisplayMenu buttonVisible={menuButton.visible} onOpen={menuButton.hide} />
       <DisconnectToast />
     </View>
   );

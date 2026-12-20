@@ -57,11 +57,12 @@ function CodeBoxes({ code }: { code?: string }) {
 /**
  * Màn hình ghép với quầy (11.10): hiện mã OTP 6 số do server cấp để thu ngân nhập trên POS.
  * Không có nút bấm — khách đứng trước màn hình này cũng không thao tác được gì.
+ * Màn hình dọc: mã ghép ở trên, khối hướng dẫn ở dưới.
  */
 export function PairingScreen({ state }: { state: Extract<PairingState, { status: 'unpaired' }> }) {
   const theme = useAppTheme();
   const { t } = useTranslation();
-  const { s } = useScale();
+  const { s, portrait } = useScale();
   const now = useNow(250);
 
   const code = state.code;
@@ -70,7 +71,7 @@ export function PairingScreen({ state }: { state: Extract<PairingState, { status
   const fg = theme.color_text_base_inverse;
 
   return (
-    <View style={[styles.root, { backgroundColor: '#1E2D3B' }]}>
+    <View style={[styles.root, portrait && styles.column, { backgroundColor: '#1E2D3B' }]}>
       <Image
         source={require('../../../assets/images/pairing-screen-background.jpg')}
         style={StyleSheet.absoluteFill}
@@ -146,11 +147,11 @@ export function PairingScreen({ state }: { state: Extract<PairingState, { status
         ) : null}
       </View>
 
-      <View style={[styles.right, { width: '36%', padding: s(48), gap: s(36) }]}>
+      <View style={[styles.right, { width: portrait ? '100%' : '36%', padding: s(48), gap: portrait ? s(28) : s(36) }]}>
         <Image
           source={require('../../../assets/logo/logo1_white.png')}
-          // ảnh gốc 2000×707 — giữ đúng tỉ lệ, rộng hết khung bên phải nhưng không quá 280
-          style={{ width: '100%', maxWidth: s(280), aspectRatio: 2000 / 707 }}
+          // ảnh gốc 2000×707 — giữ đúng tỉ lệ, rộng hết khung bên phải nhưng không quá 280, canh giữa khung
+          style={{ width: '100%', maxWidth: s(280), aspectRatio: 2000 / 707, alignSelf: 'center' }}
           contentFit="contain"
         />
         <View style={{ gap: s(26) }}>
@@ -207,6 +208,7 @@ export function PairedScreen({ device }: { device: PairedDevice }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row' },
+  column: { flexDirection: 'column' },
   left: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   right: { backgroundColor: '#0A0A0A', justifyContent: 'center' },
   version: { position: 'absolute', alignSelf: 'center' },

@@ -12,6 +12,7 @@ import { useBrand } from '@/src/branding/brand-context';
 import { useAppTheme } from '@/src/theme/use-theme';
 import { Icon } from '../ui/icon';
 import { Txt } from '../ui/txt';
+import { AnimatedCheck } from './animated-check';
 import { BrandLogo } from './brand-logo';
 
 const PAID_HOLD_MS = 8000;
@@ -58,16 +59,19 @@ export function PaidScreen({ paid }: { paid: PaidInfo }) {
   const fg = brand.primaryContrast;
   return (
     <View style={[styles.center, { backgroundColor: brand.primary, gap: s(14) }]}>
-      {brand.custom ? <BrandLogo surface="brand" width={s(150)} height={s(60)} /> : null}
-      <Icon name="done" size={s(96)} color={fg} strokeWidth={1.75} />
+      {brand.custom ? (
+        // logo nằm góc trên-phải, không chen vào khối thông báo ở giữa
+        <View style={[styles.cornerLogo, { top: s(24), right: s(32) }]}>
+          <BrandLogo surface="brand" width={s(150)} height={s(60)} />
+        </View>
+      ) : null}
+      {/* key theo đơn: hai đơn thanh toán liền nhau vẫn chạy lại hiệu ứng */}
+      <AnimatedCheck key={paid.orderCode ?? paid.amount} size={s(96)} color={fg} />
       <Txt color={fg} style={{ fontFamily: fontFamily.black, fontSize: s(52), lineHeight: s(62) }}>
         {t('display.paid.title')}
       </Txt>
-      <Txt color={fg} muted style={{ fontSize: s(22), lineHeight: s(30), marginTop: s(24) }}>
-        {t('display.paid.hint')}
-      </Txt>
-      <Txt color={fg} muted style={{ fontSize: s(18), lineHeight: s(26) }}>
-        {t('display.paid.amount', { amount: formatVnd(paid.amount) })}
+      <Txt color={fg} style={{ fontFamily: fontFamily.bold, fontSize: s(44), lineHeight: s(54), marginTop: s(12) }}>
+        {formatVnd(paid.amount)}
       </Txt>
     </View>
   );
@@ -76,4 +80,5 @@ export function PaidScreen({ paid }: { paid: PaidInfo }) {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
   ring: { borderWidth: 3, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  cornerLogo: { position: 'absolute' },
 });

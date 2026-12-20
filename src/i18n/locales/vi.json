@@ -33,8 +33,6 @@
     },
     "paid": {
       "title": "Thanh toán thành công",
-      "hint": "Vui lòng chờ nhận món khi nghe gọi số.",
-      "amount": "Đã thanh toán {{amount}}",
       "speech": "Thanh toán thành công, {{amount}}"
     },
     "pairing": {
@@ -71,7 +69,6 @@
     },
     "menu": {
       "title": "Menu màn hình",
-      "hint": "Chạm giữ góc trên bên trái 3 giây để mở menu",
       "language": "Ngôn ngữ hiển thị",
       "unpair": "Xoá ghép đôi",
       "unpairDesc": "Gỡ màn hình khỏi quầy hiện tại",

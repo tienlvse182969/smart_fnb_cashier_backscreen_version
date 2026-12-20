@@ -1,17 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeOut,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { useDisplay } from '@/src/display/display-store';
 import {
   PAYMENT_SOUND_MODES,
   setPaymentSoundEnabled,
@@ -29,43 +20,55 @@ import { Toggle } from '../ui/toggle';
 import { Txt } from '../ui/txt';
 import { LanguageSegments, useLanguage } from './language-toggle';
 
-/** Đủ lâu để khách vô tình chạm vào góc màn hình không mở được menu. */
-const HOLD_MS = 3_000;
-/** Chỉ dẫn chạm giữ chỉ hiện một lúc sau khi ghép xong — để thu ngân biết cách mở menu, không phơi cho khách. */
-const HINT_MS = 5_000;
+/** Nút bánh răng chỉ hiện một lúc sau lần chạm cuối, để không che nội dung khách đang xem. */
+const BUTTON_VISIBLE_MS = 5_000;
 
-/** Khung chỉ dẫn ở góc trên-trái: vòng tròn nhịp đập đúng vị trí cần chạm giữ + dòng chữ. */
-function MenuHint() {
+/**
+ * Chạm vào đâu trên màn hình cũng gọi `reveal` → nút mở menu hiện ra, rồi tự ẩn sau {@link BUTTON_VISIBLE_MS}
+ * kể từ lần chạm cuối. Gắn `reveal` ở gốc màn hình qua `onStartShouldSetResponderCapture` (trả `false` để
+ * không giành lần chạm của nút bên dưới).
+ */
+export function useMenuButtonReveal() {
+  const [visible, setVisible] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clear = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  const reveal = useCallback(() => {
+    clear();
+    setVisible(true);
+    timer.current = setTimeout(() => setVisible(false), BUTTON_VISIBLE_MS);
+  }, [clear]);
+  const hide = useCallback(() => {
+    clear();
+    setVisible(false);
+  }, [clear]);
+  useEffect(() => clear, [clear]);
+  return { visible, reveal, hide };
+}
+
+/** Nút tròn bánh răng ở góc trên-trái, hiện/ẩn mờ dần. */
+function MenuButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const { s } = useScale();
-  const pulse = useSharedValue(0);
-  useEffect(() => {
-    pulse.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.ease) }), -1, false);
-  }, [pulse]);
-  const ringStyle = useAnimatedStyle(() => ({
-    opacity: 0.7 * (1 - pulse.value),
-    transform: [{ scale: 0.6 + pulse.value * 0.9 }],
-  }));
-
-  const spot = s(72);
+  const size = s(60);
   return (
     <Animated.View
-      pointerEvents="none"
-      entering={FadeIn.duration(500)}
-      exiting={FadeOut.duration(500)}
-      style={[styles.hint, { top: s(12), left: s(12), gap: s(14) }]}>
-      <View style={{ width: spot, height: spot, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View
-          style={[styles.ring, { width: spot * 0.8, height: spot * 0.8, borderRadius: spot }, ringStyle]}
-        />
-        <View style={[styles.dot, { width: s(18), height: s(18) }]} />
-      </View>
-      <View style={[styles.bubble, { paddingHorizontal: s(18), paddingVertical: s(10), borderRadius: s(12), gap: s(10) }]}>
-        <Icon name="cast" size={s(22)} color="#FFFFFF" />
-        <Txt color="#FFFFFF" style={{ fontFamily: fontFamily.medium, fontSize: s(17), lineHeight: s(24) }}>
-          {t('display.menu.hint')}
-        </Txt>
-      </View>
+      entering={FadeIn.duration(200)}
+      exiting={FadeOut.duration(300)}
+      style={[styles.buttonWrap, { top: s(16), left: s(16) }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('display.menu.title')}
+        onPress={onPress}
+        hitSlop={s(8)}
+        style={({ pressed }) => [
+          styles.button,
+          { width: size, height: size, borderRadius: size / 2, opacity: pressed ? 0.7 : 1 },
+        ]}>
+        <Icon name="settings" size={s(30)} color="#FFFFFF" />
+      </Pressable>
     </Animated.View>
   );
 }
@@ -166,55 +169,35 @@ function MenuRow({
 }
 
 /**
- * Menu thu ngân trên máy này: nhấn giữ góc trên-trái 3 giây → menu gồm đổi ngôn ngữ hiển thị và xoá ghép đôi.
+ * Menu thu ngân trên máy này: chạm màn hình → nút bánh răng hiện ở góc trên-trái → chạm nút mở menu gồm đổi ngôn ngữ
+ * hiển thị, âm thanh báo thanh toán và xoá ghép đôi.
  * Xoá ghép chỉ xoá token trên máy; thiết bị cũ trên server bị gỡ khi ghép máy mới vào quầy hoặc khi Manager thu hồi.
  */
-export function DisplayMenu() {
+export function DisplayMenu({ buttonVisible, onOpen }: { buttonVisible: boolean; onOpen: () => void }) {
   const { t } = useTranslation();
   const theme = useAppTheme();
   const { s } = useScale();
   const { state, unpair } = usePairing();
-  const { state: display } = useDisplay();
   const { toggle: toggleLanguage } = useLanguage();
   const sound = usePaymentSoundSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [hintOn, setHintOn] = useState(false);
-
-  // vừa ghép xong (màn "Đã ghép" kết thúc) → hiện chỉ dẫn một lúc trên màn hình áp phích
-  const justPaired = state.status === 'paired' && state.justPaired;
-  const wasJustPaired = useRef(false);
-  useEffect(() => {
-    if (justPaired) {
-      wasJustPaired.current = true;
-      return;
-    }
-    if (!wasJustPaired.current) return;
-    wasJustPaired.current = false;
-    if (state.status !== 'paired') return;
-    setHintOn(true);
-    const id = setTimeout(() => setHintOn(false), HINT_MS);
-    return () => clearTimeout(id);
-  }, [justPaired, state.status]);
-
-  // mở menu thì chỉ dẫn đã hết nhiệm vụ; xoá ghép xong cũng không còn gì để chỉ
-  useEffect(() => {
-    if (menuOpen || state.status !== 'paired') setHintOn(false);
-  }, [menuOpen, state.status]);
 
   if (state.status !== 'paired') return null;
   const { stationName, branchName } = state.device;
-  const showHint = hintOn && !justPaired && display.screen === 'idle';
+  // màn "Đã ghép" đang hiện hoặc menu/hộp xác nhận đang mở thì không cần nút
+  const showButton = buttonVisible && !state.justPaired && !menuOpen && !confirmOpen;
 
   return (
     <>
-      {showHint ? <MenuHint /> : null}
-      <Pressable
-        accessibilityLabel={t('display.menu.title')}
-        delayLongPress={HOLD_MS}
-        onLongPress={() => setMenuOpen(true)}
-        style={[styles.hotspot, { width: s(72), height: s(72) }]}
-      />
+      {showButton ? (
+        <MenuButton
+          onPress={() => {
+            onOpen();
+            setMenuOpen(true);
+          }}
+        />
+      ) : null}
 
       <AppModal
         visible={menuOpen}
@@ -279,12 +262,9 @@ export function DisplayMenu() {
 }
 
 const styles = StyleSheet.create({
-  hotspot: { position: 'absolute', top: 0, left: 0 },
-  hint: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
-  ring: { position: 'absolute', borderWidth: 2, borderColor: '#FFFFFF' },
-  dot: { borderRadius: 999, backgroundColor: '#FFFFFF' },
-  bubble: {
-    flexDirection: 'row',
+  buttonWrap: { position: 'absolute' },
+  button: {
+    justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(10,10,10,0.85)',
     borderWidth: 1,
