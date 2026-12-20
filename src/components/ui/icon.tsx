@@ -12,6 +12,7 @@ import {
   QrCode,
   Receipt,
   ReceiptText,
+  Settings,
   ShoppingBag,
   Smartphone,
   Timer,
@@ -47,6 +48,7 @@ export const Icons = {
   unpair: Unlink,
   sound: Volume2,
   soundOff: VolumeX,
+  settings: Settings,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof Icons;

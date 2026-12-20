@@ -150,8 +150,8 @@ export function PairingScreen({ state }: { state: Extract<PairingState, { status
       <View style={[styles.right, { width: portrait ? '100%' : '36%', padding: s(48), gap: portrait ? s(28) : s(36) }]}>
         <Image
           source={require('../../../assets/logo/logo1_white.png')}
-          // ảnh gốc 2000×707 — giữ đúng tỉ lệ, rộng hết khung bên phải nhưng không quá 280
-          style={{ width: '100%', maxWidth: s(280), aspectRatio: 2000 / 707 }}
+          // ảnh gốc 2000×707 — giữ đúng tỉ lệ, rộng hết khung bên phải nhưng không quá 280, canh giữa khung
+          style={{ width: '100%', maxWidth: s(280), aspectRatio: 2000 / 707, alignSelf: 'center' }}
           contentFit="contain"
         />
         <View style={{ gap: s(26) }}>
